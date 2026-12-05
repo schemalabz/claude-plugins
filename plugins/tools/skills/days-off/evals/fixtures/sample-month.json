@@ -1,0 +1,33 @@
+{
+  "period": { "start": "2026-09-01", "end": "2026-09-30" },
+  "holidays": ["2026-09-14"],
+  "people": [
+    {
+      "email": "person-a@example.com",
+      "workdays": [0, 1, 2, 3, 4],
+      "events": [
+        {
+          "summary": "Out of office",
+          "start": { "dateTime": "2026-09-10T00:00:00+03:00" },
+          "end": { "dateTime": "2026-09-15T00:00:00+03:00" }
+        },
+        {
+          "summary": "Out of office (Elsewhere)",
+          "start": { "dateTime": "2026-09-08T10:00:00+03:00" },
+          "end": { "dateTime": "2026-09-08T14:30:00+03:00" }
+        }
+      ]
+    },
+    {
+      "email": "person-b@example.com",
+      "workdays": [1, 2, 3, 4, 5],
+      "events": [
+        {
+          "summary": "Vacation",
+          "start": { "dateTime": "2026-09-28T00:00:00+03:00" },
+          "end": { "dateTime": "2026-10-05T00:00:00+03:00" }
+        }
+      ]
+    }
+  ]
+}

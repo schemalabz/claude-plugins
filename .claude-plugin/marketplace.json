@@ -18,7 +18,7 @@
     {
       "name": "tools",
       "source": "./plugins/tools",
-      "description": "Skills for the team's own CLI tools: video-edit."
+      "description": "Skills for the team's own tools and internal operations: video-edit, days-off."
     }
   ]
 }

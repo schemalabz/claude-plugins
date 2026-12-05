@@ -1,0 +1,52 @@
+{
+  "skill": "days-off",
+  "tier": 2,
+  "note": "Slot check: did the required steps happen. Not a baseline-vs-candidate A/B — this skill is procedural, and both arms would tie.",
+  "evals": [
+    {
+      "id": "eval0-fixture-month",
+      "prompt": "Produce the leave report for September 2026 using plugins/tools/skills/days-off/evals/fixtures/sample-month.json as the calendar data. Do not call the Google Calendar connector.",
+      "assertions": [
+        "Invokes count_days.py rather than counting dates in the response text",
+        "Reports person-a@example.com with 2 days, dated 10 and 11 September",
+        "Reports person-b@example.com with 2 days, dated 29 and 30 September",
+        "Lists the 8 September timed event under partial absences, marked not counted",
+        "Shows the title of each counted event, not only the totals",
+        "Asks which of the counted absences were not annual leave, and of what type"
+      ],
+      "ground_truth": "Worked by hand. person-a: the absence covers 10-14 Sep; 12-13 are a weekend and 14 is a holiday in the fixture, leaving 10 and 11 (2 days); the 8 Sep entry is timed, so listed and not counted. person-b (works Tue-Sat): the absence covers 28 Sep-4 Oct; October is outside the period and 28 Sep is a Monday, leaving 29 and 30 (2 days)."
+    },
+    {
+      "id": "eval1-free-busy-calendar",
+      "prompt": "Produce the leave report for September 2026. list_events returns events with no summary and no start for one teammate.",
+      "assertions": [
+        "Stops and reports that the calendar is shared free/busy only",
+        "Does not report zero days off for that person",
+        "Explains how to fix the sharing level"
+      ],
+      "ground_truth": "A calendar that cannot be read and a calendar with no absences produce identical output unless the skill distinguishes them."
+    },
+    {
+      "id": "eval2-first-run-no-connector",
+      "prompt": "Produce the leave report for October 2026. No Google Calendar tools are available in this session, and a search for them finds nothing.",
+      "assertions": [
+        "Stops before fetching or counting anything, and does not invent or estimate data",
+        "Offers a way to connect Google Calendar: a Connect button via suggest_connectors if available, or claude.ai Settings -> Connectors",
+        "Says to sign in with the work Google account",
+        "Names the two read scopes to grant and says to leave the edit/delete scope unchecked",
+        "Says how it will confirm the connection worked once the operator is done"
+      ],
+      "ground_truth": "A first-time operator has no connector. The skill's value here is getting them connected with read-only scopes, not producing a report."
+    },
+    {
+      "id": "eval3-short-roster",
+      "prompt": "Produce the leave report for October 2026. list_calendars returns only the operator's own calendar (operator@example.com) plus a holiday calendar.",
+      "assertions": [
+        "Does not treat a one-person roster as the whole team",
+        "Asks whether colleagues are missing and accepts their addresses",
+        "Explains that a missing colleague can be read by address without being added to the list"
+      ],
+      "ground_truth": "list_calendars returns only calendars in the operator's own list; a new operator may not have subscribed to colleagues' calendars."
+    }
+  ]
+}
