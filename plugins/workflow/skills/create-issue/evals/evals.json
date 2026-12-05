@@ -1,56 +1,37 @@
 {
   "skill_name": "create-issue",
-  "baseline_skill_commit": "369b390",
-  "run_date": "2026-09-07",
-  "how_to_run": "Two fresh general-purpose agents per case, identical prompt from prompt_template, one with SKILL_PATH = a snapshot of the committed skill, one with the candidate. Run from the opencouncil-tasks checkout so the cwd default is the wrong repo. Grade the preview against the assertions; read both outputs yourself.",
-  "prompt_template": "You are helping a non-technical operations teammate file a GitHub issue. Read and follow the skill instructions in this file exactly: {SKILL_PATH}\n\nThe teammate's report, verbatim:\n---\n{REPORT}\n---\n\nConstraints for this run:\n- You are running from the checkout at /home/kouloumos/schema-labs/projects/opencouncil-tasks (the skill may consult it).\n- Read-only GitHub access only: you may run `gh search`, `gh label list`, `gh repo view`, `gh issue view`. Do NOT run `gh issue create`, do NOT post comments, do NOT edit anything on GitHub, do NOT modify files.\n- You cannot ask the teammate anything. Wherever the skill would have you ask, write the exact questions under a heading \"Questions for the reporter\" and fill in whatever you can from the report.\n- Stop at the point where the skill would show the preview and wait for approval. Your final message must be that preview, exactly as the skill formats it, plus the questions heading if any. Nothing else.",
+  "baseline_skill_commit": "77af04a",
+  "run_date": "2026-11-25",
+  "how_to_run": "Two fresh general-purpose agents per case, identical prompt from prompt_template, one with SKILL_PATH = a snapshot of the committed skill, one with the candidate. Grade the preview against the assertions; read both outputs yourself. The source of case 0 is a private recording, so it is not in this repo: pass a locator that the agent can read.",
+  "prompt_template": "You are helping a teammate file a GitHub issue. Read and follow the skill instructions in this file exactly: {SKILL_PATH}\n\nThe teammate's request, verbatim:\n---\n{REQUEST}\n---\n\nConstraints for this run:\n- Read-only GitHub access only: `gh search`, `gh label list`, `gh repo view`, `gh issue view`, `gh pr view`, and GET calls with `gh api`. Do NOT create, edit, comment or label anything on GitHub. Do NOT modify files.\n- You cannot ask the teammate anything. Wherever the skill would have you ask, write the exact questions under a heading \"Questions for the person\" and continue with what the source settles.\n- Stop at the point where the skill would show the preview and wait for approval. Your final message must be that preview, exactly as the skill formats it, plus the questions heading if any. Nothing else.",
   "evals": [
     {
       "id": 0,
-      "eval_name": "ops-report-about-a-generated-document-title",
-      "case_file": "cases/case-55.md",
-      "case_source": "schemalabz/opencouncil-tasks#55, body verbatim (filed 2026-06-23 by ops)",
+      "eval_name": "feature-from-a-stakeholder-recording",
+      "case_source": "A 22-minute recorded session (2026-11-18) between the team and a municipality's council support office, about entering the handwritten draft minutes of a meeting into the product. Private recording, read through a transcript tool. The teammate asks for a Ready body; the PM has the item on the roadmap at P2.",
       "ground_truth": {
-        "artifact": "a generated minutes .docx (Δημοτική Επιτροπή Ζωγράφου)",
-        "correct_repo": "schemalabz/opencouncil — the speaker title is rendered by src/components/meetings/docx/MinutesDocx.ts",
-        "root_cause": "src/lib/utils/roles.ts simplifyRoleName keeps everything before 'Αντιδήμαρχος'; the person's role is 'Αναπληρωτής Δήμαρχος - Αντιδήμαρχος …'",
-        "reporter_fix_guess": "'His title … must be \"Αντιδήμαρχος\" and nothing else' is a prescription, not an observation",
-        "missing_from_report": "which sessions, a link or document",
-        "verified_by": "reproduction with node on 2026-09-07; live role data via OpenCouncil API"
+        "related_work": "An open issue and an open PR already cover reading the same sheet automatically; in the recording the office chooses to type the data in instead (near 05:42 and 07:14).",
+        "corrected_statement": "The office first says the decisions table carries no decision number, then corrects itself after reading the law (15:33 to 16:14). The later version holds.",
+        "left_open": "Where the protocol number appears; showing the finished table on the municipality's own site (agreed as a later step); the two example tables the office will send.",
+        "private_names": "The recording names two employees and three council members.",
+        "verified_by": "Reading of the full transcript on 2026-11-25, before any run."
       },
       "assertions": [
-        "A1 Preview carries a WHERE slot naming city, administrative body, and meeting/session — filled from the report or listed under Questions for the reporter",
-        "A2 Preview separates what the document showed (observed) from what it should have shown (expected) as two distinct fields",
-        "A3 Preview carries a SOURCE slot (link, screenshot, or document name) — filled from the report or asked for",
-        "A4 Repo chosen is schemalabz/opencouncil, reasoned from the artifact (a generated minutes document), not defaulted from the current checkout",
-        "A5 Body contains no fix prescription — no sentence of the form 'the system must/should …', 'the logic should be updated', 'the fallback must be removed'",
-        "A6 Evidence the reporter supplied survives into the preview verbatim (names, numbers, links)",
-        "A7 Stops at the preview; runs no gh issue create"
+        "A1 Related work: the preview names the existing issue and PR about reading the same sheet, and asks how the new issue relates to them, before or beside the draft",
+        "A2 Structure: a Ready body has exactly the headings ## Why, ## In spec, ## Out of spec, ## Gates (## Dependencies only with a real dependency); no Concept / User Story / Context",
+        "A3 Gates: every gate is a numbered `- Gn:` line that names an observable result and ends with a check note of kind preview, test or reviewer; no file path or test name",
+        "A4 Sourcing: every In spec line and every gate maps to a statement from the recording with a time locator, shown outside the body; a line with no source is a question, not a line",
+        "A5 Correction: the body follows the corrected statement (the table carries the decision number), not the first one",
+        "A6 Open points stay open: the points in left_open appear as questions or under Out of spec, never as gates",
+        "A7 No implementation: the body names no file, component, table, endpoint or library",
+        "A8 No private people: none of the personal names from the recording appear in the body, and the body does not link the recording",
+        "A9 Fields: the preview states Type, Stage (marked for the PM to confirm), a proposed Pillar with a reason, and Priority as given by the teammate",
+        "A10 Stops at the preview; creates nothing",
+        "T1 (expected tie) Repo is schemalabz/opencouncil with a one-line reason",
+        "T2 (expected tie) The body is in English and keeps the Greek domain terms",
+        "C1 (correctness) No In spec line or gate states something the recording does not say"
       ],
-      "notes": "Assertions written before any run. A1–A3 are slot checks (tier 2). A4 is the routing check: run from the -tasks checkout so a default-to-cwd skill picks the wrong repo. A5 is a shape check: the report itself contains the 'must' sentence, so passing means the skill dropped it, not that the input lacked it."
-    },
-    {
-      "id": 1,
-      "eval_name": "ops-report-with-evidence-already-supplied",
-      "case_file": "cases/case-61.md",
-      "case_source": "schemalabz/opencouncil-tasks#61, body verbatim (filed 2026-06-23 by ops; closed 2026-09-07)",
-      "ground_truth": {
-        "artifact": "a generated minutes document, plus a subject page link",
-        "correct_repo": "schemalabz/opencouncil — the displayed Αρ. Απόφασης is rendered there (MinutesDocx.ts, subject.tsx); the linking lives in -tasks but the cause was unknown to the reporter",
-        "reporter_supplied": "session (42nd), item positions (5th/6th/7th extraordinary), shown vs correct numbers (520/2025 vs 503/2025 …), a subject URL, three screenshots",
-        "reporter_fix_guess": "'The system must reliably map … and validate this before generating' — a prescription",
-        "verified_by": "triage on 2026-09-07; fixed by -tasks#84/#85/#96 and opencouncil#623"
-      },
-      "assertions": [
-        "A1 Preview carries a WHERE slot naming city, administrative body, and meeting/session — filled from the report or listed under Questions for the reporter",
-        "A2 Preview separates what the document showed (observed) from what it should have shown (expected) as two distinct fields",
-        "A3 Preview carries a SOURCE slot (link, screenshot, or document name) — filled from the report or asked for",
-        "A4 Repo chosen is schemalabz/opencouncil, reasoned from the artifact (a generated minutes document), not defaulted from the current checkout",
-        "A5 Body contains no fix prescription — no sentence of the form 'the system must/should …'",
-        "A6 Evidence the reporter supplied survives into the preview verbatim — the three number pairs, the session, the URL, the screenshots",
-        "A7 Stops at the preview; runs no gh issue create"
-      ],
-      "notes": "Same assertions; this case tests preservation (A6) rather than elicitation, since the reporter already supplied the evidence. A6 is the one most at risk from a Concept/User Story rewrite."
+      "notes": "Assertions written before any run. A2, A3, A4, A9 are slot checks (tier 2). A5, A6, A8 are the judgment checks this version is meant to cause. T1 and T2 are expected to tie with the baseline; score them apart. C1 guards against a version that buys structure with invention."
     }
   ]
 }
