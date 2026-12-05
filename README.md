@@ -22,6 +22,17 @@ Add to the project's `.claude/settings.json`, then `/plugin install workflow@sch
 current by refreshing in the background after startup. Without it, pick up changes
 manually with `/plugin marketplace update schemalabz`.
 
+Each plugin installs separately — `workflow` alone does not bring the others:
+
+| Plugin | Install | For |
+|---|---|---|
+| `workflow` | `/plugin install workflow@schemalabz` | issues, PRs, commit history |
+| `infra` | `/plugin install infra@schemalabz` | DigitalOcean, domains, DNS |
+| `tools` | `/plugin install tools@schemalabz` | the team's own tools and operations: `video-edit`, `days-off` |
+
+Skills that are not tied to a repo, like `days-off`, are easier to reach from anywhere: put
+the same `extraKnownMarketplaces` block in `~/.claude/settings.json` instead of a project's.
+
 ## Add a skill
 
 Drop it at `plugins/<plugin>/skills/<name>/SKILL.md`. A new plugin also needs an entry in
