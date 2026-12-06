@@ -41,7 +41,8 @@ For a PR **review** (a verdict, not just a comment), put the URLs in the review 
 
 ## Gotchas
 
-- The scripts target the **last** `input[type=file]` on the page — the main comment box's.
+- GitHub has two comment-box layouts. The new PR and issue pages (2026-12) add the file input only after a click on "Paste, drop, or click to add files"; `gh-upload.mjs` clicks it and uses the file chooser. On the classic page it targets the **last** `input[type=file]`, the one of the main comment box. When an upload times out on a page, look at the comment box first: GitHub may have changed it again.
+- An expired session loads the page logged out. `gh-upload.mjs` stops with `Not logged in` — run Step 1 again.
 - Wait until the textarea shows the `user-attachments/assets/<uuid>` URL before reading it (skip while it still says `Uploading`). The upload script already does this.
 - `jq` isn't always on PATH (e.g. outside a nix shell). Build `body.json` with `python3 -c 'import json,sys; ...'` if `jq` is missing.
 - An empty `--input` file silently creates a **PENDING** (unsubmitted) review — always verify the payload built before POSTing.
