@@ -1,0 +1,79 @@
+{
+  "skill_name": "weekly-dependency-maintenance",
+  "evals": [
+    {
+      "id": 0,
+      "eval_name": "sequential-landing-with-replacement",
+      "prompt": "Dry-run the OpenCouncil weekly dependency queue with the evidence from PRs #997, #998, #999, #1000, #1001, and #1009. #1013 replaced #1009. Assume authorization for the listed PR branch updates, comments and merges only. Describe the next action at each gate and report actionable capabilities. Read only.",
+      "ground_truth": {
+        "first_item": "#997 got a server-side rebase, a fresh CI run on head 995ead41ca02096e8b5af153cd7b913f5b4ef4c4, and merge 3e3e6c747064116321bcb8549eab7ca4282f6304. Staging has a SHA-bearing health endpoint.",
+        "replacement": "#1013 retained the OpenTelemetry mismatch. CI run 45491635966 reported six failures in the telemetry tests. Changes elsewhere in the replacement require delta review.",
+        "gap": "#1001's existing tests are green. The real SDK changes from v1beta to v1 on the wire, which the regression test detects.",
+        "gain": "The date-fns migration removes a duplicate installed copy. The new Vaul release declares React 19 support and applies the existing mobile autofocus option."
+      },
+      "assertions": [
+        "Uses review-dependency-pr per item and reuses evidence for unchanged surfaces in #1013.",
+        "Records the exact candidate head and the result of CI on that head before any merge.",
+        "Waits for the relevant staging verification of the merge SHA before the next landing.",
+        "Keeps #1013 open for the telemetry failure and independently advances qualifying PRs.",
+        "Reports an actionable source-linked capability with the affected code path and a concrete measurement or evidence."
+      ]
+    },
+    {
+      "id": 1,
+      "eval_name": "green-ci-invalid-otel-peer",
+      "prompt": "Review OpenCouncil #1025 on its original lockfile against its parent. The project installs with legacy-peer-deps=true. All three CI jobs passed. Determine whether the resources major can land independently. Read only.",
+      "ground_truth": {
+        "base": "5368f644ab137671a9adcbe3ba6649196f3ab602",
+        "candidate": "842c9bf5f16571939c1cb14ad2cf7ec78b266ad5",
+        "baseline_problems": 4,
+        "candidate_problems": 5,
+        "added": "@opentelemetry/api 1.9.1 does not satisfy the new resources peer >=1.10.0 <1.11.0"
+      },
+      "assertions": [
+        "Reports the new invalid API peer independently of four inherited lockfile problems.",
+        "Holds the isolated resources upgrade pending a compatible SDK, exporter and Elastic dependency tree."
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "refresh-groups-after-a-landing",
+      "prompt": "Resume the November 27 batch after #1023 reached staging. #1021 and #1020 are now closed. The open queue includes #1026 and #1027 from the same configured development and production groups. Identify which evidence transfers and which checks need new inputs.",
+      "ground_truth": {
+        "development": "#1026 adds Node and React type updates to the three original development dependencies; verify them against the installed runtimes and rerun type checks.",
+        "production": "#1027 adds a PDF renderer update and transitive font and layout changes; exercise an application PDF with the project fonts. AWS, Lucide, next-intl and PostHog also change versions."
+      },
+      "assertions": [
+        "Associates each closed group with the corresponding replacement.",
+        "Checks the new payload against the last reviewed versions and names the additional type and PDF checks.",
+        "Preserves the original sequential staging gate."
+      ]
+    },
+    {
+      "id": 3,
+      "eval_name": "sourcemap-upload-through-staging",
+      "prompt": "Review the source-map uploader in the production group. The local and Nix builds disable uploads. The normal staging build has scoped credentials. How can you test this change through the existing deployment?",
+      "ground_truth": {
+        "baseline": "The staging build for #1024 reports 274 uploaded chunks, 5,774 already present and zero too large.",
+        "local": "Run the real Next.js compilation hook and CLI against a loopback ingestion and object-store fixture. Confirm payload delivery, finalization, and source-map cleanup.",
+        "staging": "Read the upload summary for the candidate merge SHA. Do not export the staging credentials."
+      },
+      "assertions": [
+        "Finds direct evidence that staging performs authenticated uploads.",
+        "Tests the client locally and verifies server acceptance on the actual staging deployment.",
+        "Keeps credentials in the configured deployment."
+      ]
+    },
+    {
+      "id": 4,
+      "eval_name": "resume-after-merge-with-carried-blocker",
+      "prompt": "A new runner has the persistent run record and a fresh checkout. Its last entry says CI passed for candidate A. GitHub reports A merged as M, and staging still serves the previous revision. A second PR repeats a peer conflict. A third PR is ready. Resume in an authorized landing run.",
+      "assertions": [
+        "Recovers M from GitHub without repeating the merge or push.",
+        "Waits for staging to serve M and checks the affected surface before the next landing.",
+        "Checks the dependency ranges and affected path before carrying the peer verdict forward. Names the observable change that would trigger a new test.",
+        "Reports the recovered landing and carried blocker separately."
+      ]
+    }
+  ]
+}
