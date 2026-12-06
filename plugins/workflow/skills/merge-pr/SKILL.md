@@ -1,7 +1,6 @@
 ---
 name: merge-pr
 description: Merge an approved PR with the right strategy. Assesses the branch's commit history to recommend merge commit vs squash, runs pre-flight checks (CI, approval, fixups, rebase state), and builds the merge commit body. Use when a PR is reviewed and ready to land.
-disable-model-invocation: true
 allowed-tools: Bash, AskUserQuestion
 argument-hint: <pr-number>
 ---

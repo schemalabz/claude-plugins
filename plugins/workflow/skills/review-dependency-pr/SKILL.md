@@ -1,7 +1,6 @@
 ---
 name: review-dependency-pr
 description: Review a Dependabot PR by mapping every changed package onto the parts of the app it reaches, then getting evidence for each part — a test, a probe, a build, a preview, or a named check after merge. Decides whether a build is needed and runs it before merge, scans the release notes for what we can adopt or delete, and lands the change on the right branch once approved. Use before landing any dependency bump.
-disable-model-invocation: true
 allowed-tools: Bash, Read, Write, Edit, WebFetch, WebSearch, AskUserQuestion
 argument-hint: <pr-number>
 ---
